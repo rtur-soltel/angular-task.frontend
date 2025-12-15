@@ -1,0 +1,125 @@
+<div class="container">
+  <div class="header">
+    <div class="header-content">
+      <h1>📋 Gestor de Tareas</h1>
+      <p class="subtitle">Organiza tu trabajo de forma eficiente</p>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat-card">
+      <div class="stat-number">{{ obtenerContadores().total }}</div>
+      <div class="stat-label">Total</div>
+    </div>
+    <div class="stat-card pendientes">
+      <div class="stat-number">{{ obtenerContadores().pendientes }}</div>
+      <div class="stat-label">Pendientes</div>
+    </div>
+    <div class="stat-card completadas">
+      <div class="stat-number">{{ obtenerContadores().completadas }}</div>
+      <div class="stat-label">Completadas</div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="btn btn-primary" (click)="toggleFormulario()">
+      {{ mostrarFormulario ? '✕ Cancelar' : '+ Nueva Tarea' }}
+    </button>
+  </div>
+
+  <div class="filters">
+    <button
+      *ngFor="let f of ['todas', 'pendientes', 'completadas']"
+      [class.active]="filtro === f"
+      class="filter-btn"
+      (click)="cambiarFiltro(f)"
+    >
+      {{ f | titlecase }}
+    </button>
+  </div>
+
+  <div *ngIf="mostrarFormulario" class="formulario-card">
+    <h2>Crear Nueva Tarea</h2>
+    <form (ngSubmit)="crearTarea()">
+      <div class="form-group">
+        <label for="titulo">Título *</label>
+        <input
+          id="titulo"
+          type="text"
+          [(ngModel)]="nuevaTarea.titulo"
+          name="titulo"
+          placeholder="¿Qué necesitas hacer?"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="descripcion">Descripción</label>
+        <textarea
+          id="descripcion"
+          [(ngModel)]="nuevaTarea.descripcion"
+          name="descripcion"
+          placeholder="Añade más detalles sobre la tarea (opcional)"
+          rows="3"
+        ></textarea>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-success" [disabled]="cargando">
+          {{ cargando ? 'Creando...' : '✓ Crear' }}
+        </button>
+        <button type="button" class="btn btn-cancel" (click)="toggleFormulario()" [disabled]="cargando">
+          Cancelar
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <div *ngIf="cargando" class="loading">
+    <div class="spinner"></div>
+    <p>Cargando...</p>
+  </div>
+
+  <div *ngIf="!cargando && obtenerTareasFiltradas().length === 0" class="empty-state">
+    <div class="empty-icon">📭</div>
+    <h3>Sin tareas</h3>
+    <p>
+      {{
+        filtro === 'todas'
+          ? '¡Crea tu primera tarea para comenzar!'
+          : 'No hay tareas ' + filtro + ' por el momento'
+      }}
+    </p>
+  </div>
+
+  <div *ngIf="!cargando && obtenerTareasFiltradas().length > 0" class="tareas-list">
+    <div *ngFor="let tarea of obtenerTareasFiltradas()" class="tarea-card" [class.completada]="tarea.completada">
+      <div class="tarea-content">
+        <div class="tarea-header">
+          <input
+            type="checkbox"
+            [checked]="tarea.completada"
+            (change)="marcarCompletada(tarea)"
+            class="checkbox"
+            [disabled]="cargando"
+          />
+          <h3 class="tarea-titulo">{{ tarea.titulo }}</h3>
+        </div>
+        <p *ngIf="tarea.descripcion" class="tarea-descripcion">{{ tarea.descripcion }}</p>
+        <div class="tarea-meta">
+          <span class="tarea-id">#{{ tarea.id }}</span>
+          <span *ngIf="tarea.completada" class="badge completada">✓ Completada</span>
+          <span *ngIf="!tarea.completada" class="badge pendiente">⏱ Pendiente</span>
+        </div>
+      </div>
+      <button
+        class="btn-delete"
+        (click)="eliminarTarea(tarea.id)"
+        [disabled]="cargando"
+        title="Eliminar tarea"
+      >
+        🗑️
+      </button>
+    </div>
+  </div>
+</div>

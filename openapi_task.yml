@@ -1,0 +1,121 @@
+---
+openapi: 3.1.0
+components:
+  schemas:
+    Tarea:
+      type: object
+      required:
+      - titulo
+      description: Representa una tarea del sistema
+      properties:
+        id:
+          type: integer
+          format: int64
+          examples:
+          - 1
+          description: Identificador único de la tarea
+        titulo:
+          type: string
+          examples:
+          - Implementar endpoint REST
+          description: Título o nombre de la tarea
+        descripcion:
+          type: string
+          examples:
+          - Crear un endpoint para obtener todas las tareas
+          description: Descripción detallada de la tarea
+        completada:
+          type: boolean
+          examples:
+          - false
+          description: Estado de completación de la tarea
+tags:
+- name: Tareas
+  description: API de gestión de tareas
+paths:
+  /tareas:
+    get:
+      summary: Listar todas las tareas
+      description: Obtiene una lista completa de todas las tareas registradas en el
+        sistema
+      tags:
+      - Tareas
+      responses:
+        "200":
+          description: Lista de tareas recuperada exitosamente
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Tarea"
+    post:
+      summary: Crear una nueva tarea
+      description: Crea una nueva tarea en el sistema con los datos proporcionados
+      tags:
+      - Tareas
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Tarea"
+        required: true
+      responses:
+        "201":
+          description: Tarea creada exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tarea"
+        "400":
+          description: Datos de entrada inválidos
+  /tareas/{id}:
+    delete:
+      summary: Eliminar una tarea
+      description: Elimina una tarea específica del sistema
+      tags:
+      - Tareas
+      parameters:
+      - description: ID de la tarea a eliminar
+        example: 1
+        required: true
+        name: id
+        in: path
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: Tarea eliminada exitosamente
+          content:
+            application/json:
+              schema: {}
+        "404":
+          description: Tarea no encontrada
+  /tareas/{id}/done:
+    put:
+      summary: Marcar tarea como completada
+      description: Marca una tarea específica como completada/done
+      tags:
+      - Tareas
+      parameters:
+      - description: ID de la tarea a marcar como completada
+        example: 1
+        required: true
+        name: id
+        in: path
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: Tarea marcada como completada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tarea"
+        "404":
+          description: Tarea no encontrada
+info:
+  title: example-with-quarkus API
+  version: 1.0.0-SNAPSHOT
